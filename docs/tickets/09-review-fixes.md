@@ -1,6 +1,6 @@
 # 09: Triage and fixes for the fresh-context 0.1.0 code review
 
-**Status:** done (re-review pending sign-off)
+**Status:** done (re-review PASS; R1–R4 follow-ups resolved)
 
 **Triage state:** review findings confirmed and moved to `ready-for-agent` then fixed in
 this ticket. Report: `docs/evidence/code-review.md` (baseline FAIL).

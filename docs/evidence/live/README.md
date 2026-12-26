@@ -47,7 +47,7 @@ Date: 2026-12-27 (Asia/Shanghai). These are separate from fixture/unit tests.
 - `mcp-server.log` — live MCP server startup/listen log (a failed pre-import
   launch line precedes the successful start because the one-shot launcher was
   fixed to add `PYTHONPATH`; current screen session is `zabbix-acps-mcp`).
-  The bridge was restarted after the review fixes; forged Host now returns 421
+  The bridge was restarted after the review fixes and again after the final R1–R4 follow-ups (DSH reconnected; see `dsh-connector-tool-calls.json`); forged Host now returns 421
   and a foreign Origin returns 403 (automated tests assert this).
 - `dsh-connectors-zabbix-saved.jpg`, `dsh-connectors-test-success.jpg` — DSH
   Connectors page showing the saved row with switch on and the Test connection

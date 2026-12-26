@@ -15,3 +15,5 @@ several Low notes. This addendum records their resolution.
 Final suite after these follow-ups: **122 passed** (`docs/evidence/green.txt`).
 The live bridge was restarted with this final code and DSH reconnected; the
 DSH call after that restart is recorded in `live/dsh-connector-tool-calls.json`.
+
+Final delivery: main is pushed at https://github.com/Ruiyi-Zhang-BUPT/zhangruiyi-felix-acps-connector-zabbix (feature commit `38b846f`, docs `aa5fdb8`; see GitHub for the latest docs commit).
