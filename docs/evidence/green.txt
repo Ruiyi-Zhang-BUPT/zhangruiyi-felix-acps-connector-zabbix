@@ -1,0 +1,5 @@
+2026-12-27T00:59:14+08:00
+TDD GREEN RUN (final, after review fixes + re-review follow-ups): fixture/unit/MCP integration suite; live evidence is separate under docs/evidence/live
+........................................................................ [ 59%]
+..................................................                       [100%]
+122 passed in 55.01s

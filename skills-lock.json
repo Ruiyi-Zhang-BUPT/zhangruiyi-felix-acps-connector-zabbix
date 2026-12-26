@@ -1,0 +1,23 @@
+{
+  "source": "https://github.com/mattpocock/skills",
+  "commit": "688f28b1fffc493a91d0d92f4a41ec1a8a853194",
+  "installedAt": "2026-12-26T16:10:58.002158+00:00",
+  "skills": [
+    "ask-matt",
+    "grill-with-docs",
+    "triage",
+    "improve-codebase-architecture",
+    "setup-matt-pocock-skills",
+    "to-spec",
+    "to-tickets",
+    "implement",
+    "implement-spec",
+    "wayfinder",
+    "retro",
+    "grilling",
+    "domain-modeling",
+    "tdd",
+    "code-review"
+  ],
+  "note": "Copied from User-invoked section of skills/engineering/README.md. grilling/domain-modeling/tdd/code-review are supporting skills referenced by those entries."
+}

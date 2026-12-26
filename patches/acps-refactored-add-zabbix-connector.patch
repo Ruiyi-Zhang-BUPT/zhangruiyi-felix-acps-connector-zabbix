@@ -1,0 +1,19 @@
+--- a/src/acps_refactored/native_runtime/connector_contract.py
++++ b/src/acps_refactored/native_runtime/connector_contract.py
+@@ -50,7 +50,7 @@
+ CONNECTOR_API_VERSION = "acps-r-connector-api/v0.2"
+ DEFAULT_AIC_SALT = "0x1234"
+ 
+-#: Fixed G1-R4 mapping of the 15 independent connector projects.
++#: Fixed G1-R4 mapping of the 15 independent connector projects plus the zabbix.acps connector.
+ CONNECTOR_IDS = frozenset(
+     {
+         "deerflow.dingtalk",
+@@ -68,6 +68,7 @@
+         "pilotdeck.funasr",
+         "pilotdeck.computer-use",
+         "pilotdeck.taskmaster",
++        "zabbix.acps",
+     }
+ )
+ 

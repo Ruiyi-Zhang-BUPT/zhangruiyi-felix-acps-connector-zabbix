@@ -1,0 +1,60 @@
+2026-12-27T00:45:21+08:00
+LIVE ZABBIX 8.0.1 ACCEPTANCE (Kali Lab K8s, http://127.0.0.1:8081)
+status: {'zabbix_version': '8.0.1', 'principal': {'name': 'felix-dsh', 'role': 'administrator', 'authenticated_by': 'local'}, 'connector': {'id': 'zabbix.acps', 'version': '0.1.0', 'capability_count': 32, 'api_method_count': 232}, 'config_origin': 'http://127.0.0.1:8081'}
+read host.list 2
+read hostgroup.list 7
+read item.list 5
+read trigger.list 5
+read problem.list 1
+read event.list 1
+read template.list 5
+read maintenance.list 0
+read map.list 1
+read dashboard.list 3
+read user.list 2
+read auditlog.list 5
+api.methods: {'count': 229, 'total': 232}
+history.get 0
+trend.get 0
+rbac viewer denied as expected: PERMISSION_DENIED
+Traceback (most recent call last):
+  File "/Users/likeruiyi/Documents/deepseek-harness/default-workspace/zhangruiyi-felix-acps-connector-zabbix/scripts/live_acceptance.py", line 197, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/Users/likeruiyi/Documents/deepseek-harness/default-workspace/zhangruiyi-felix-acps-connector-zabbix/scripts/live_acceptance.py", line 144, in main
+    created = operator.invoke("zabbix.acps.maintenance.create", {
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/likeruiyi/Documents/deepseek-harness/default-workspace/zhangruiyi-felix-acps-connector-zabbix/src/zabbix_acps/service.py", line 217, in invoke
+    result = handler(payload)
+             ^^^^^^^^^^^^^^^^
+  File "/Users/likeruiyi/Documents/deepseek-harness/default-workspace/zhangruiyi-felix-acps-connector-zabbix/src/zabbix_acps/service.py", line 686, in _handle_maintenance_create
+    result = self.client.call("maintenance.create", params)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/likeruiyi/Documents/deepseek-harness/default-workspace/zhangruiyi-felix-acps-connector-zabbix/src/zabbix_acps/client.py", line 166, in call
+    return self._send(method, params, auth_header)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/likeruiyi/Documents/deepseek-harness/default-workspace/zhangruiyi-felix-acps-connector-zabbix/src/zabbix_acps/client.py", line 134, in _send
+    raise ZabbixAPIError(method, code, message, data)
+zabbix_acps.errors.ZabbixAPIError: maintenance.create: Zabbix API error -32602: Invalid params. (Invalid parameter "/1": unexpected parameter "groupids".)
+2026-12-27T00:46:05+08:00
+LIVE ZABBIX 8.0.1 ACCEPTANCE (Kali Lab K8s, http://127.0.0.1:8081)
+status: {'zabbix_version': '8.0.1', 'principal': {'name': 'felix-dsh', 'role': 'administrator', 'authenticated_by': 'local'}, 'connector': {'id': 'zabbix.acps', 'version': '0.1.0', 'capability_count': 32, 'api_method_count': 232}, 'config_origin': 'http://127.0.0.1:8081'}
+read host.list 2
+read hostgroup.list 7
+read item.list 5
+read trigger.list 5
+read problem.list 1
+read event.list 1
+read template.list 5
+read maintenance.list 0
+read map.list 1
+read dashboard.list 3
+read user.list 2
+read auditlog.list 5
+api.methods: {'count': 229, 'total': 232}
+history.get 0
+trend.get 0
+rbac viewer denied as expected: PERMISSION_DENIED
+maintenance.create response keys: ['maintenanceids', 'trace_id']
+maintenance lifecycle: 1 ['zabbix-acps-live-verification-20261227-004606']
+audit verify: {'ok': True, 'count': 86, 'first_bad_seq': None}

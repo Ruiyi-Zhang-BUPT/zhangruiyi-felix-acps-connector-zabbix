@@ -1,0 +1,12 @@
+zhangruiyi-felix-acps-connector-zabbix
+Copyright 2026 Ruiyi Zhang
+
+This project's original code is licensed under Apache-2.0.
+
+Research references (not vendored, pinned in docs/research.md):
+- Zabbix and zabbix-docker upstream projects (AGPL-3.0 for 7.0+).
+- initMAX/zabbix-mcp-server (AGPL-3.0), mpeirone/zabbix-mcp-server and
+  mhajder/zabbix-mcp (GPL-3.0), WYRE-AI/zabbix-mcp (MIT),
+  HexaMCP/ZabbixMCP (see upstream).
+- AIP-PUB/ACPs-community and the local acps-refactored programme.
+- mattpocock/skills (MIT) for the project workflow skills under .agents/skills.

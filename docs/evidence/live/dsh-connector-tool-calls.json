@@ -1,0 +1,141 @@
+{
+  "dsh_connector": {
+    "name": "zabbix-acps",
+    "url": "http://127.0.0.1:8765/mcp",
+    "transport": "streamable-http",
+    "dsh_ui_test_connection": "连接成功，共 32 个工具",
+    "screenshots": [
+      "dsh-connectors-zabbix-saved.jpg",
+      "dsh-connectors-test-success.jpg"
+    ]
+  },
+  "tool_calls_through_dsh_mcp_manager": [
+    {
+      "tool": "mcp__zabbix-acps__zabbix_acps_server_status",
+      "result": {
+        "connector": {
+          "id": "zabbix.acps",
+          "version": "0.1.0",
+          "capability_count": 32,
+          "api_method_count": 232
+        },
+        "zabbix": {
+          "version": "8.0.1"
+        },
+        "principal": {
+          "name": "felix-dsh",
+          "role": "administrator",
+          "authenticated_by": "loopback"
+        },
+        "ok": true,
+        "trace_id": "deef762fbb63447db89cb6118f0e3474"
+      }
+    },
+    {
+      "tool": "mcp__zabbix-acps__zabbix_acps_whoami",
+      "result": {
+        "name": "felix-dsh",
+        "role": "administrator",
+        "authenticated_by": "loopback",
+        "permissions": [
+          "admin.read",
+          "admin.write",
+          "api.read",
+          "audit.read",
+          "incident.respond",
+          "monitor.read",
+          "monitor.write",
+          "policy.read",
+          "status.read",
+          "wiki.read"
+        ],
+        "trace_id": "5af7ddd5d9f044c79ba7d97c84107992"
+      }
+    },
+    {
+      "tool": "mcp__zabbix-acps__zabbix_acps_host_list",
+      "arguments": {
+        "limit": 2
+      },
+      "result": {
+        "count": 2,
+        "hosts": [
+          {
+            "hostid": "10822",
+            "host": "kalilab-persistence-probe",
+            "name": "Kali Lab persistence probe",
+            "status": "0",
+            "maintenance_status": "1"
+          },
+          {
+            "hostid": "10084",
+            "host": "Zabbix server",
+            "name": "Zabbix server",
+            "status": "0",
+            "maintenance_status": "0"
+          }
+        ],
+        "trace_id": "e926acdb61a643e49326845119f8707b"
+      }
+    },
+    {
+      "tool": "mcp__zabbix-acps__zabbix_acps_audit_verify",
+      "result": {
+        "ok": true,
+        "count": 132,
+        "first_bad_seq": null,
+        "error": null,
+        "trace_id": "a0d15948d4dd41f980332829f7ca0cc7"
+      }
+    },
+    {
+      "tool": "mcp__zabbix-acps__zabbix_acps_wiki_search",
+      "arguments": {
+        "query": "maintenance",
+        "space": "user",
+        "limit": 3
+      },
+      "result": {
+        "count": 3,
+        "top_path": "user/maintenance-windows.md",
+        "trace_id": "290bd0b2c97f49299ea3988bc1ce748c"
+      }
+    }
+  ],
+  "post_review_fix_dsh_call": {
+    "tool": "mcp__zabbix-acps__zabbix_acps_server_status",
+    "note": "after restarting the MCP bridge with Host/Origin validation enabled (DSH reconnected and the call succeeded)",
+    "result": {
+      "zabbix_version": "8.0.1",
+      "connector": {
+        "id": "zabbix.acps",
+        "version": "0.1.0",
+        "capability_count": 32,
+        "api_method_count": 232
+      },
+      "principal": {
+        "name": "felix-dsh",
+        "role": "administrator",
+        "authenticated_by": "loopback"
+      },
+      "config_origin": "http://127.0.0.1:8081",
+      "trace_id": "61a091b70bf54028a79f795c09bee5c8"
+    }
+  },
+  "audit_verify_at_frozen_ledger": {
+    "ok": true,
+    "count": 171,
+    "first_bad_seq": null,
+    "source": "docs/evidence/live/audit-verify.txt"
+  },
+  "post_final_restart_dsh_call": {
+    "tool": "mcp__zabbix-acps__zabbix_acps_whoami",
+    "note": "after the final R1-R4 review follow-up restart; DSH reconnected and the call succeeded",
+    "result": {
+      "name": "felix-dsh",
+      "role": "administrator",
+      "authenticated_by": "loopback",
+      "trace_id": "ffd6c3b9b26d48f986ae38e81868e927"
+    }
+  }
+}

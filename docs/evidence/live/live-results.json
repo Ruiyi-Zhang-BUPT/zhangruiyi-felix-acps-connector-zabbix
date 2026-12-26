@@ -1,0 +1,156 @@
+{
+  "started_at": "2026-12-27T00:56:11+0800",
+  "checks": {
+    "status": {
+      "zabbix_version": "8.0.1",
+      "principal": {
+        "name": "felix-dsh",
+        "role": "administrator",
+        "authenticated_by": "local"
+      },
+      "connector": {
+        "id": "zabbix.acps",
+        "version": "0.1.0",
+        "capability_count": 32,
+        "api_method_count": 232
+      },
+      "config_origin": "http://127.0.0.1:8081",
+      "auth_method": "api_token"
+    },
+    "reads": {
+      "host.list": {
+        "count": 2,
+        "ids": [
+          "10822",
+          "10084"
+        ],
+        "trace_id": "161f33e488bb4337a3f70879310a81c7"
+      },
+      "hostgroup.list": {
+        "count": 7,
+        "ids": [
+          "19",
+          "20",
+          "5",
+          "7",
+          "2"
+        ],
+        "trace_id": "21cd04baa7dd4c209901553c46457fc9"
+      },
+      "item.list": {
+        "count": 5,
+        "ids": [
+          "10047",
+          "10047",
+          "10047",
+          "10047",
+          "10047"
+        ],
+        "trace_id": "6af9a5d7cec64d4f941191097f9f6b57"
+      },
+      "trigger.list": {
+        "count": 5,
+        "ids": [],
+        "trace_id": "40510aa5662d4cd094bbd2b3dfe9f6ad"
+      },
+      "problem.list": {
+        "count": 1,
+        "ids": [
+          "2"
+        ],
+        "trace_id": "2fece97199844439b78abdceb1e96fb1"
+      },
+      "event.list": {
+        "count": 1,
+        "ids": [],
+        "trace_id": "cefa5e2996fe4884a4731ec12eaaee3f"
+      },
+      "template.list": {
+        "count": 5,
+        "ids": [],
+        "trace_id": "b03807fba8b44baba31f919c37b842c5"
+      },
+      "maintenance.list": {
+        "count": 2,
+        "ids": [],
+        "trace_id": "104267dd6608498db795b17daf959113"
+      },
+      "map.list": {
+        "count": 1,
+        "ids": [],
+        "trace_id": "2b0c75c446db4bd6a5597de4c8830e14"
+      },
+      "dashboard.list": {
+        "count": 3,
+        "ids": [],
+        "trace_id": "a162dcb676da4db485b499a42960e8e5"
+      },
+      "user.list": {
+        "count": 2,
+        "ids": [],
+        "trace_id": "0df012119ede416f90637aa37e44dd28"
+      },
+      "auditlog.list": {
+        "count": 5,
+        "ids": [],
+        "trace_id": "18630505e4e94c5594e237c12649a203"
+      }
+    },
+    "field_checks": {
+      "hosts_with_hostgroups": 2,
+      "maintenances_with_hostgroups": 1,
+      "maps_with_sysmapid": 1,
+      "map_sample": [
+        {
+          "sysmapid": "1",
+          "name": "Local network"
+        }
+      ]
+    },
+    "api_methods": {
+      "count": 229,
+      "total": 232
+    },
+    "history.get": {
+      "count": 0
+    },
+    "trend.get": {
+      "count": 0
+    },
+    "rbac_viewer_read": 1,
+    "rbac_viewer_denied": {
+      "error": "AuthorizationError",
+      "reason_code": "PERMISSION_DENIED"
+    },
+    "event_acknowledge": {
+      "eventid": "2",
+      "acknowledged_after_ack": "1",
+      "acknowledged_after_unack": "0"
+    },
+    "maintenance_create": {
+      "maintenanceid": "3",
+      "name": "zabbix-acps-live-verification-20261227-005611",
+      "groupid": "19",
+      "created_at": "2026-12-27T00:56:11+0800"
+    },
+    "maintenance_update": {
+      "keys": [
+        "maintenanceids",
+        "trace_id"
+      ],
+      "trace_id": "715ace1b017e4ead8d047b2eb2e26ca5"
+    },
+    "maintenance_found_after_create": [
+      "zabbix-acps-live-verification-20261227-005611"
+    ],
+    "audit_verify": {
+      "ok": true,
+      "count": 164,
+      "first_bad_seq": null,
+      "error": null,
+      "trace_id": "2be2489f4f36404eb4dc9e7ae8c43b7b"
+    }
+  },
+  "finished_at": "2026-12-27T00:56:11+0800",
+  "ok": true
+}

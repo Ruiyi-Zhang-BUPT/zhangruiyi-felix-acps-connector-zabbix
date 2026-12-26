@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.DS_Store
+references/
+var/
+docs/evidence/live/credentials*
+coverage.xml
+htmlcov/
+.branch-worktrees/
+*.egg-info/

@@ -1,0 +1,7 @@
+    - id: mcp-server-zabbix-acps
+      name: "@deepseek-ai/dsh-mcp-manager/server"
+      config:
+        serverName: zabbix-acps
+        transport: streamable-http
+        url: http://127.0.0.1:8765/mcp
+        headers: {}

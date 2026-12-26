@@ -1,0 +1,24 @@
+2026-12-27T00:56:11+08:00
+LIVE ZABBIX 8.0.1 ACCEPTANCE — final run after code-review fixes (Kali Lab K8s, http://127.0.0.1:8081)
+status: {'zabbix_version': '8.0.1', 'principal': {'name': 'felix-dsh', 'role': 'administrator', 'authenticated_by': 'local'}, 'connector': {'id': 'zabbix.acps', 'version': '0.1.0', 'capability_count': 32, 'api_method_count': 232}, 'config_origin': 'http://127.0.0.1:8081', 'auth_method': 'api_token'}
+read host.list 2
+read hostgroup.list 7
+read item.list 5
+read trigger.list 5
+read problem.list 1
+read event.list 1
+read template.list 5
+read maintenance.list 2
+read map.list 1
+read dashboard.list 3
+read user.list 2
+read auditlog.list 5
+field_checks: {'hosts_with_hostgroups': 2, 'maintenances_with_hostgroups': None, 'maps_with_sysmapid': 1, 'map_sample': [{'sysmapid': '1', 'name': 'Local network'}]}
+api.methods: {'count': 229, 'total': 232}
+history.get 0
+trend.get 0
+rbac viewer denied as expected: PERMISSION_DENIED
+event acknowledge roundtrip: {'eventid': '2', 'acknowledged_after_ack': '1', 'acknowledged_after_unack': '0'}
+maintenance.create response keys: ['maintenanceids', 'trace_id']
+maintenance lifecycle: 3 ['zabbix-acps-live-verification-20261227-005611']
+audit verify: {'ok': True, 'count': 164, 'first_bad_seq': None}

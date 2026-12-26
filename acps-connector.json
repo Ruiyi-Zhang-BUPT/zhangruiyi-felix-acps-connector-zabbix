@@ -1,0 +1,1687 @@
+{
+  "schema": "acps-r-connector/v0.2",
+  "api_version": "acps-r-connector-api/v0.2",
+  "connector_id": "zabbix.acps",
+  "version": "0.1.0",
+  "entrypoint": "zabbix_acps.connector:CONNECTOR",
+  "provider_aic": "1.2.156.3088.1.1.34C2.478BDF.3GF546.0JU4",
+  "capabilities": [
+    {
+      "id": "zabbix.acps.server.status",
+      "title": "Zabbix connector status",
+      "description": "查看 connector 版本、当前 principal/role、Zabbix 版本与连接状态。不会返回任何凭据。",
+      "input_schema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "allowed_purposes": [
+        "agent.governance",
+        "tool.testing"
+      ],
+      "max_data_class": "internal",
+      "allow_raw_sensitive": false,
+      "retention_days": 30
+    },
+    {
+      "id": "zabbix.acps.whoami",
+      "title": "Current principal and permissions",
+      "description": "返回已认证 principal 的名称、角色与权限集合（RBAC），用于调用前自检。",
+      "input_schema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "allowed_purposes": [
+        "agent.governance",
+        "tool.testing"
+      ],
+      "max_data_class": "internal",
+      "allow_raw_sensitive": false,
+      "retention_days": 30
+    },
+    {
+      "id": "zabbix.acps.policy.describe",
+      "title": "Describe RBAC policy",
+      "description": "列出 connector 的四种角色及其 permission 集合、API 方法总数与永远阻断的方法。",
+      "input_schema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "allowed_purposes": [
+        "agent.governance",
+        "tool.testing"
+      ],
+      "max_data_class": "internal",
+      "allow_raw_sensitive": false,
+      "retention_days": 30
+    },
+    {
+      "id": "zabbix.acps.audit.recent",
+      "title": "Recent connector audit records",
+      "description": "读取本 connector 的审计链记录（仅管理员）。可筛选 decision/capability/principal；不返回原始 payload。",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 20,
+            "description": "最多返回条数（1-100，默认 20）"
+          },
+          "decision": {
+            "type": "string",
+            "enum": [
+              "allow",
+              "deny",
+              "error"
+            ]
+          },
+          "capability": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "description": "按 capability id 精确过滤"
+          },
+          "principal": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80,
+            "description": "按 principal 名精确过滤"
+          }
+        },
+        "additionalProperties": false
+      },
+      "allowed_purposes": [
+        "monitoring.admin",
+        "security.audit"
+      ],
+      "max_data_class": "internal",
+      "allow_raw_sensitive": false,
+      "retention_days": 30
+    },
+    {
+      "id": "zabbix.acps.audit.verify",
+      "title": "Verify connector audit chain",
+      "description": "校验审计 JSONL 的序号、prev_hash 与每条记录的 SHA-256；发现篡改/断链时返回 ok=false 与 first_bad_seq。",
+      "input_schema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "allowed_purposes": [
+        "monitoring.admin",
+        "security.audit"
+      ],
+      "max_data_class": "internal",
+      "allow_raw_sensitive": false,
+      "retention_days": 30
+    },
+    {
+      "id": "zabbix.acps.api.methods",
+      "title": "List allowed Zabbix API methods",
+      "description": "列出当前角色在当前 Zabbix 8.0 方法目录内获准调用的 API 方法及 permission 类别。可按方法名子串过滤；total 始终是目录总数 232。",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 80,
+            "description": "方法名子串或前缀（不区分大小写，可留空）"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 300,
+            "default": 300,
+            "description": "最多返回条数（1-300，默认 300）"
+          }
+        },
+        "additionalProperties": false
+      },
+      "allowed_purposes": [
+        "tool.discovery",
+        "agent.governance"
+      ],
+      "max_data_class": "public",
+      "allow_raw_sensitive": false,
+      "retention_days": 30
+    },
+    {
+      "id": "zabbix.acps.api.call",
+      "title": "Call a Zabbix API method",
+      "description": "调用经过 pinned 8.0 方法目录校验的 Zabbix JSON-RPC 方法，并执行 RBAC、审计。未知/阻断方法在任何网络请求前拒绝。",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "method": {
+            "type": "string",
+            "pattern": "^[a-z0-9_]+\\.[a-z0-9_]+$",
+            "description": "Zabbix API 方法名，如 host.get"
+          },
+          "params": {
+            "type": [
+              "object",
+              "array"
+            ],
+            "description": "传递给 Zabbix API 的参数对象或数组"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "method"
+        ]
+      },
+      "allowed_purposes": [
+        "monitoring.read",
+        "monitoring.triage",
+        "monitoring.diagnostics",
+        "monitoring.administration",
+        "monitoring.automation",
+        "monitoring.configuration",
+        "monitoring.admin",
+        "security.audit",
+        "incident.response",
+        "agent.governance",
+        "tool.testing"
+      ],
+      "max_data_class": "important_core",
+      "allow_raw_sensitive": false,
+      "retention_days": 30
+    },
+    {
+      "id": "zabbix.acps.wiki.search",
+      "title": "Search the Zabbix connector wiki",
+      "description": "搜索随 connector 打包的技术 Wiki（tech）与用户 Wiki（user）；返回 path、space、title、snippet、score。",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "搜索关键词"
+          },
+          "space": {
+            "type": "string",
+            "enum": [
+              "all",
+              "tech",
+              "user"
+            ],
+            "default": "all"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20,
+            "default": 5,
+            "description": "最多返回条数（1-20，默认 5）"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "query"
+        ]
+      },
+      "allowed_purposes": [
+        "agent.guidance",
+        "tool.discovery"
+      ],
+      "max_data_class": "public",
+      "allow_raw_sensitive": false,
+      "retention_days": 30
+    },
+    {
+      "id": "zabbix.acps.wiki.read",
+      "title": "Read a wiki page",
+      "description": "读取 user 或 tech Wiki 中的一篇 Markdown。path 必须来自 wiki.search 返回的 path，不接受路径遍历。",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "Wiki 相对路径，如 user/maintenance.md"
+          },
+          "max_chars": {
+            "type": "integer",
+            "minimum": 200,
+            "maximum": 20000,
+            "default": 8000
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "path"
+        ]
+      },
+      "allowed_purposes": [
+        "agent.guidance",
+        "tool.discovery"
+      ],
+      "max_data_class": "public",
+      "allow_raw_sensitive": false,
+      "retention_days": 30
+    },
+    {
+      "id": "zabbix.acps.host.list",
+      "title": "List Zabbix hosts",
+      "description": "列出主机（host.get），可按 hostid/hostgroupid/名称搜索/启用状态过滤。默认返回 100 条，最多 500。",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "hostids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[0-9]{1,20}$"
+            },
+            "maxItems": 1000,
+            "description": "主机 ID 列表"
+          },
+          "groupids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[0-9]{1,20}$"
+            },
+            "maxItems": 1000,
+            "description": "主机组 ID 列表"
+          },
+          "search": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "description": "按可见名或技术名模糊搜索"
+          },
+          "status": {
+            "type": "integer",
+            "enum": [
+              0,
+              1
+            ],
+            "description": "0 受监控，1 未受监控"
+          },
+          "tags": {
+            "type": "array",
+            "maxItems": 50,
+            "items": {
+              "type": "object",
+              "properties": {
+                "tag": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128,
+                  "description": "Tag name"
+                },
+                "value": {
+                  "type": "string",
+                  "minLength": 0,
+                  "maxLength": 255,
+                  "description": "Tag value"
+                },
+                "operator": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 3
+                }
+              },
+              "required": [
+                "tag"
+              ],
+              "additionalProperties": false
+            },
+            "description": "Zabbix tag filter 或要附加的 tags。"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 500,
+            "default": 100,
+            "description": "最多返回条数（1-500，默认 100）"
+          }
+        },
+        "additionalProperties": false
+      },
+      "allowed_purposes": [
+        "monitoring.read",
+        "monitoring.triage"
+      ],
+      "max_data_class": "internal",
+      "allow_raw_sensitive": false,
+      "retention_days": 30
+    },
+    {
+      "id": "zabbix.acps.hostgroup.list",
+      "title": "List Zabbix host groups",
+      "description": "列出主机组（hostgroup.get），可按 ID 或名称搜索。",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "groupids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[0-9]{1,20}$"
+            },
+            "maxItems": 1000,
+            "description": "主机组 ID 列表"
+          },
+          "search": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "description": "按主机组名称模糊搜索"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 500,
+            "default": 100,
+            "description": "最多返回条数（1-500，默认 100）"
+          }
+        },
+        "additionalProperties": false
+      },
+      "allowed_purposes": [
+        "monitoring.read",
+        "monitoring.triage"
+      ],
+      "max_data_class": "internal",
+      "allow_raw_sensitive": false,
+      "retention_days": 30
+    },
+    {
+      "id": "zabbix.acps.item.list",
+      "title": "List Zabbix items",
+      "description": "列出监控项（item.get），可按 hostid/itemid/value_type 过滤并模糊搜索名称或 key。",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "itemids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[0-9]{1,20}$"
+            },
+            "maxItems": 1000,
+            "description": "监控项 ID 列表"
+          },
+          "hostids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[0-9]{1,20}$"
+            },
+            "maxItems": 1000,
+            "description": "主机 ID 列表"
+          },
+          "groupids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[0-9]{1,20}$"
+            },
+            "maxItems": 1000,
+            "description": "主机组 ID 列表"
+          },
+          "search": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "description": "按名称或 key 模糊搜索"
+          },
+          "key": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 255,
+            "description": "监控项 key 精确过滤"
+          },
+          "value_type": {
+            "type": "integer",
+            "enum": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6
+            ],
+            "description": "Zabbix value_type"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 500,
+            "default": 100,
+            "description": "最多返回条数（1-500，默认 100）"
+          }
+        },
+        "additionalProperties": false
+      },
+      "allowed_purposes": [
+        "monitoring.read",
+        "monitoring.triage"
+      ],
+      "max_data_class": "internal",
+      "allow_raw_sensitive": false,
+      "retention_days": 30
+    },
+    {
+      "id": "zabbix.acps.history.get",
+      "title": "Get item history",
+      "description": "读取一个或多个监控项的历史值（history.get）。未给 value_type 时先查 item.get 以取得类型；混合类型会分组查询。",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "itemids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[0-9]{1,20}$"
+            },
+            "maxItems": 100,
+            "description": "监控项 ID 列表"
+          },
+          "value_type": {
+            "type": "integer",
+            "enum": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6
+            ],
+            "description": "可选；不提供时自动查询"
+          },
+          "time_from": {
+            "type": [
+              "string",
+              "integer"
+            ],
+            "description": "起始时间（Unix 秒或 ISO 8601，如 2026-12-27T00:00:00+08:00）"
+          },
+          "time_to": {
+            "type": [
+              "string",
+              "integer"
+            ],
+            "description": "结束时间（Unix 秒或 ISO 8601，如 2026-12-27T00:00:00+08:00）"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5000,
+            "default": 100,
+            "description": "最多返回条数（1-5000，默认 100）"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "itemids"
+        ]
+      },
+      "allowed_purposes": [
+        "monitoring.read",
+        "monitoring.diagnostics"
+      ],
+      "max_data_class": "sensitive_personal",
+      "allow_raw_sensitive": false,
+      "retention_days": 30
+    },
+    {
+      "id": "zabbix.acps.trend.get",
+      "title": "Get item trends",
+      "description": "读取数值监控项的聚合趋势（trend.get），含 min/avg/max。",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "itemids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[0-9]{1,20}$"
+            },
+            "maxItems": 100,
+            "description": "监控项 ID 列表"
+          },
+          "time_from": {
+            "type": [
+              "string",
+              "integer"
+            ],
+            "description": "起始时间（Unix 秒或 ISO 8601，如 2026-12-27T00:00:00+08:00）"
+          },
+          "time_to": {
+            "type": [
+              "string",
+              "integer"
+            ],
+            "description": "结束时间（Unix 秒或 ISO 8601，如 2026-12-27T00:00:00+08:00）"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5000,
+            "default": 500,
+            "description": "最多返回条数（1-5000，默认 500）"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "itemids"
+        ]
+      },
+      "allowed_purposes": [
+        "monitoring.read",
+        "monitoring.diagnostics"
+      ],
+      "max_data_class": "internal",
+      "allow_raw_sensitive": false,
+      "retention_days": 30
+    },
+    {
+      "id": "zabbix.acps.trigger.list",
+      "title": "List Zabbix triggers",
+      "description": "列出触发器（trigger.get），可按主机/主机组、名称、是否处于 PROBLEM 状态及最低严重级别过滤。",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "triggerids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[0-9]{1,20}$"
+            },
+            "maxItems": 1000,
+            "description": "触发器 ID 列表"
+          },
+          "hostids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[0-9]{1,20}$"
+            },
+            "maxItems": 1000,
+            "description": "主机 ID 列表"
+          },
+          "groupids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[0-9]{1,20}$"
+            },
+            "maxItems": 1000,
+            "description": "主机组 ID 列表"
+          },
+          "search": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "description": "按触发器描述模糊搜索"
+          },
+          "only_true": {
+            "type": "boolean",
+            "description": "仅返回当前处于 PROBLEM 的触发器"
+          },
+          "min_severity": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 5
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 500,
+            "default": 100,
+            "description": "最多返回条数（1-500，默认 100）"
+          }
+        },
+        "additionalProperties": false
+      },
+      "allowed_purposes": [
+        "monitoring.read",
+        "monitoring.triage"
+      ],
+      "max_data_class": "internal",
+      "allow_raw_sensitive": false,
+      "retention_days": 30
+    },
+    {
+      "id": "zabbix.acps.problem.list",
+      "title": "List current Zabbix problems",
+      "description": "列出当前问题（problem.get），可按主机/组、严重级别、确认状态、抑制状态过滤。",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "groupids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[0-9]{1,20}$"
+            },
+            "maxItems": 1000,
+            "description": "主机组 ID 列表"
+          },
+          "hostids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[0-9]{1,20}$"
+            },
+            "maxItems": 1000,
+            "description": "主机 ID 列表"
+          },
+          "severities": {
+            "type": "array",
+            "maxItems": 6,
+            "items": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 5
+            },
+            "uniqueItems": true
+          },
+          "acknowledged": {
+            "type": "boolean"
+          },
+          "suppressed": {
+            "type": "boolean"
+          },
+          "recent": {
+            "type": "boolean"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 500,
+            "default": 100,
+            "description": "最多返回条数（1-500，默认 100）"
+          }
+        },
+        "additionalProperties": false
+      },
+      "allowed_purposes": [
+        "monitoring.read",
+        "monitoring.triage"
+      ],
+      "max_data_class": "internal",
+      "allow_raw_sensitive": false,
+      "retention_days": 30
+    },
+    {
+      "id": "zabbix.acps.event.list",
+      "title": "List Zabbix events",
+      "description": "按时间范围、主机/组与严重级别列出事件（event.get），含问题发生与恢复事件。",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "hostids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[0-9]{1,20}$"
+            },
+            "maxItems": 1000,
+            "description": "主机 ID 列表"
+          },
+          "groupids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[0-9]{1,20}$"
+            },
+            "maxItems": 1000,
+            "description": "主机组 ID 列表"
+          },
+          "severities": {
+            "type": "array",
+            "maxItems": 6,
+            "items": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 5
+            },
+            "uniqueItems": true
+          },
+          "time_from": {
+            "type": [
+              "string",
+              "integer"
+            ],
+            "description": "起始时间（Unix 秒或 ISO 8601，如 2026-12-27T00:00:00+08:00）"
+          },
+          "time_to": {
+            "type": [
+              "string",
+              "integer"
+            ],
+            "description": "结束时间（Unix 秒或 ISO 8601，如 2026-12-27T00:00:00+08:00）"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 500,
+            "default": 100,
+            "description": "最多返回条数（1-500，默认 100）"
+          }
+        },
+        "additionalProperties": false
+      },
+      "allowed_purposes": [
+        "monitoring.read",
+        "monitoring.triage"
+      ],
+      "max_data_class": "internal",
+      "allow_raw_sensitive": false,
+      "retention_days": 30
+    },
+    {
+      "id": "zabbix.acps.alert.list",
+      "title": "List Zabbix alerts",
+      "description": "列出告警投递记录（alert.get），默认不返回收件人地址/正文等敏感字段。",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "time_from": {
+            "type": [
+              "string",
+              "integer"
+            ],
+            "description": "起始时间（Unix 秒或 ISO 8601，如 2026-12-27T00:00:00+08:00）"
+          },
+          "time_to": {
+            "type": [
+              "string",
+              "integer"
+            ],
+            "description": "结束时间（Unix 秒或 ISO 8601，如 2026-12-27T00:00:00+08:00）"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 500,
+            "default": 100,
+            "description": "最多返回条数（1-500，默认 100）"
+          }
+        },
+        "additionalProperties": false
+      },
+      "allowed_purposes": [
+        "monitoring.read",
+        "monitoring.triage"
+      ],
+      "max_data_class": "internal",
+      "allow_raw_sensitive": false,
+      "retention_days": 30
+    },
+    {
+      "id": "zabbix.acps.template.list",
+      "title": "List Zabbix templates",
+      "description": "列出模板（template.get），可按 ID 或名称搜索。",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "templateids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[0-9]{1,20}$"
+            },
+            "maxItems": 1000,
+            "description": "模板 ID 列表"
+          },
+          "search": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "description": "按模板名称模糊搜索"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 500,
+            "default": 100,
+            "description": "最多返回条数（1-500，默认 100）"
+          }
+        },
+        "additionalProperties": false
+      },
+      "allowed_purposes": [
+        "monitoring.read",
+        "monitoring.triage"
+      ],
+      "max_data_class": "internal",
+      "allow_raw_sensitive": false,
+      "retention_days": 30
+    },
+    {
+      "id": "zabbix.acps.maintenance.list",
+      "title": "List maintenance windows",
+      "description": "列出维护窗口（maintenance.get），可按 ID、主机/组、名称过滤。",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "maintenanceids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[0-9]{1,20}$"
+            },
+            "maxItems": 1000,
+            "description": "维护窗口 ID 列表"
+          },
+          "groupids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[0-9]{1,20}$"
+            },
+            "maxItems": 1000,
+            "description": "主机组 ID 列表"
+          },
+          "hostids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[0-9]{1,20}$"
+            },
+            "maxItems": 1000,
+            "description": "主机 ID 列表"
+          },
+          "search": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "description": "按维护名称模糊搜索"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 500,
+            "default": 100,
+            "description": "最多返回条数（1-500，默认 100）"
+          }
+        },
+        "additionalProperties": false
+      },
+      "allowed_purposes": [
+        "monitoring.read",
+        "monitoring.triage"
+      ],
+      "max_data_class": "internal",
+      "allow_raw_sensitive": false,
+      "retention_days": 30
+    },
+    {
+      "id": "zabbix.acps.map.list",
+      "title": "List Zabbix network maps",
+      "description": "列出拓扑图（map.get），可按 ID 或名称搜索。",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "mapids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[0-9]{1,20}$"
+            },
+            "maxItems": 1000,
+            "description": "拓扑图 ID 列表"
+          },
+          "search": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "description": "按拓扑图名称模糊搜索"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 500,
+            "default": 100,
+            "description": "最多返回条数（1-500，默认 100）"
+          }
+        },
+        "additionalProperties": false
+      },
+      "allowed_purposes": [
+        "monitoring.read",
+        "monitoring.triage"
+      ],
+      "max_data_class": "internal",
+      "allow_raw_sensitive": false,
+      "retention_days": 30
+    },
+    {
+      "id": "zabbix.acps.graph.list",
+      "title": "List Zabbix graphs",
+      "description": "列出图表定义（graph.get），可按主机、ID 或名称过滤。",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "graphids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[0-9]{1,20}$"
+            },
+            "maxItems": 1000,
+            "description": "图表 ID 列表"
+          },
+          "hostids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[0-9]{1,20}$"
+            },
+            "maxItems": 1000,
+            "description": "主机 ID 列表"
+          },
+          "search": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "description": "按图表名称模糊搜索"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 500,
+            "default": 100,
+            "description": "最多返回条数（1-500，默认 100）"
+          }
+        },
+        "additionalProperties": false
+      },
+      "allowed_purposes": [
+        "monitoring.read",
+        "monitoring.triage"
+      ],
+      "max_data_class": "internal",
+      "allow_raw_sensitive": false,
+      "retention_days": 30
+    },
+    {
+      "id": "zabbix.acps.dashboard.list",
+      "title": "List Zabbix dashboards",
+      "description": "列出仪表板（dashboard.get），可按 ID 或名称搜索。",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "dashboardids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[0-9]{1,20}$"
+            },
+            "maxItems": 1000,
+            "description": "仪表板 ID 列表"
+          },
+          "search": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "description": "按仪表板名称模糊搜索"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 500,
+            "default": 100,
+            "description": "最多返回条数（1-500，默认 100）"
+          }
+        },
+        "additionalProperties": false
+      },
+      "allowed_purposes": [
+        "monitoring.read",
+        "monitoring.triage"
+      ],
+      "max_data_class": "internal",
+      "allow_raw_sensitive": false,
+      "retention_days": 30
+    },
+    {
+      "id": "zabbix.acps.proxy.list",
+      "title": "List Zabbix proxies",
+      "description": "列出 proxy（proxy.get）及其状态与版本。",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "proxyids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[0-9]{1,20}$"
+            },
+            "maxItems": 1000,
+            "description": "Proxy ID 列表"
+          },
+          "search": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "description": "按 proxy 名称模糊搜索"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 500,
+            "default": 100,
+            "description": "最多返回条数（1-500，默认 100）"
+          }
+        },
+        "additionalProperties": false
+      },
+      "allowed_purposes": [
+        "monitoring.read",
+        "monitoring.triage"
+      ],
+      "max_data_class": "internal",
+      "allow_raw_sensitive": false,
+      "retention_days": 30
+    },
+    {
+      "id": "zabbix.acps.service.list",
+      "title": "List Zabbix business services",
+      "description": "列出业务服务（service.get）的 ID、名称与状态。",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "serviceids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[0-9]{1,20}$"
+            },
+            "maxItems": 1000,
+            "description": "业务服务 ID 列表"
+          },
+          "search": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "description": "按业务服务名称模糊搜索"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 500,
+            "default": 100,
+            "description": "最多返回条数（1-500，默认 100）"
+          }
+        },
+        "additionalProperties": false
+      },
+      "allowed_purposes": [
+        "monitoring.read",
+        "monitoring.triage"
+      ],
+      "max_data_class": "internal",
+      "allow_raw_sensitive": false,
+      "retention_days": 30
+    },
+    {
+      "id": "zabbix.acps.sla.list",
+      "title": "List Zabbix SLAs",
+      "description": "列出 SLA 定义（sla.get）的 ID、名称、状态与描述。",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "slaids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[0-9]{1,20}$"
+            },
+            "maxItems": 1000,
+            "description": "SLA ID 列表"
+          },
+          "search": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "description": "按 SLA 名称模糊搜索"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 500,
+            "default": 100,
+            "description": "最多返回条数（1-500，默认 100）"
+          }
+        },
+        "additionalProperties": false
+      },
+      "allowed_purposes": [
+        "monitoring.read",
+        "monitoring.triage"
+      ],
+      "max_data_class": "internal",
+      "allow_raw_sensitive": false,
+      "retention_days": 30
+    },
+    {
+      "id": "zabbix.acps.user.list",
+      "title": "List Zabbix users (admin)",
+      "description": "列出 Zabbix 用户（user.get）的账号资料、角色和用户组；需要 administrator 角色（admin.read）。",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "userids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[0-9]{1,20}$"
+            },
+            "maxItems": 1000,
+            "description": "用户 ID 列表"
+          },
+          "search": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "description": "按用户名/姓名模糊搜索"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 500,
+            "default": 100,
+            "description": "最多返回条数（1-500，默认 100）"
+          }
+        },
+        "additionalProperties": false
+      },
+      "allowed_purposes": [
+        "monitoring.admin",
+        "security.audit"
+      ],
+      "max_data_class": "sensitive_personal",
+      "allow_raw_sensitive": false,
+      "retention_days": 30
+    },
+    {
+      "id": "zabbix.acps.auditlog.list",
+      "title": "List Zabbix audit log entries (admin)",
+      "description": "读取 Zabbix 自身审计日志（auditlog.get）的元数据；不返回 details 字段。需要 administrator 角色（admin.read）。",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "time_from": {
+            "type": [
+              "string",
+              "integer"
+            ],
+            "description": "起始时间（Unix 秒或 ISO 8601，如 2026-12-27T00:00:00+08:00）"
+          },
+          "time_to": {
+            "type": [
+              "string",
+              "integer"
+            ],
+            "description": "结束时间（Unix 秒或 ISO 8601，如 2026-12-27T00:00:00+08:00）"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 500,
+            "default": 100,
+            "description": "最多返回条数（1-500，默认 100）"
+          }
+        },
+        "additionalProperties": false
+      },
+      "allowed_purposes": [
+        "monitoring.admin",
+        "security.audit"
+      ],
+      "max_data_class": "sensitive_personal",
+      "allow_raw_sensitive": false,
+      "retention_days": 30
+    },
+    {
+      "id": "zabbix.acps.event.acknowledge",
+      "title": "Acknowledge or close Zabbix events",
+      "description": "对事件执行 acknowledge/unacknowledge/close/add_message（event.acknowledge）。message 自动合并 add-message 位；需要 incident.respond。",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "eventids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[0-9]{1,20}$"
+            },
+            "maxItems": 100,
+            "description": "事件 ID 列表"
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "acknowledge",
+              "unacknowledge",
+              "close",
+              "add_message"
+            ],
+            "default": "acknowledge"
+          },
+          "message": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2048,
+            "description": "确认消息；action=add_message 时必填"
+          },
+          "severity": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 5,
+            "description": "可选，仅与 acknowledge/change severity 场景搭配"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "eventids"
+        ]
+      },
+      "allowed_purposes": [
+        "incident.response",
+        "monitoring.triage"
+      ],
+      "max_data_class": "internal",
+      "allow_raw_sensitive": false,
+      "retention_days": 30
+    },
+    {
+      "id": "zabbix.acps.maintenance.create",
+      "title": "Create a maintenance window",
+      "description": "创建维护窗口（maintenance.create）。至少提供一个 groupids/hostids/triggerids；可用 duration_seconds 简化 timeperiods。需要 monitor.write。",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "description": "维护窗口名称"
+          },
+          "description": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 1024,
+            "description": "说明"
+          },
+          "groupids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[0-9]{1,20}$"
+            },
+            "maxItems": 1000,
+            "description": "主机组 ID 列表"
+          },
+          "hostids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[0-9]{1,20}$"
+            },
+            "maxItems": 1000,
+            "description": "主机 ID 列表"
+          },
+          "triggerids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[0-9]{1,20}$"
+            },
+            "maxItems": 1000,
+            "description": "触发器 ID 列表"
+          },
+          "active_since": {
+            "type": [
+              "string",
+              "integer"
+            ],
+            "description": "开始时间；缺省为当前时间（Unix 秒或 ISO 8601，如 2026-12-27T00:00:00+08:00）"
+          },
+          "active_till": {
+            "type": [
+              "string",
+              "integer"
+            ],
+            "description": "结束时间；缺省为 active_since + duration（Unix 秒或 ISO 8601，如 2026-12-27T00:00:00+08:00）"
+          },
+          "duration_seconds": {
+            "type": "integer",
+            "minimum": 300,
+            "maximum": 31536000,
+            "description": "简写：单个连续 timeperiod 与 active_till"
+          },
+          "maintenance_type": {
+            "type": "integer",
+            "enum": [
+              0,
+              1
+            ],
+            "default": 0
+          },
+          "timeperiods": {
+            "type": "array",
+            "maxItems": 50,
+            "description": "Zabbix maintenance timeperiod 对象列表；period 单位为秒。",
+            "items": {
+              "type": "object",
+              "properties": {
+                "period": {
+                  "type": "integer",
+                  "minimum": 300,
+                  "maximum": 31536000,
+                  "description": "持续秒数（Zabbix 最小 300）"
+                },
+                "timeperiod_type": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 3
+                },
+                "start_time": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "every": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "day_of_month": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 31
+                },
+                "day_of_week": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 7
+                },
+                "month": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 12
+                }
+              },
+              "required": [
+                "period"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "tags": {
+            "type": "array",
+            "maxItems": 50,
+            "items": {
+              "type": "object",
+              "properties": {
+                "tag": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128,
+                  "description": "Tag name"
+                },
+                "value": {
+                  "type": "string",
+                  "minLength": 0,
+                  "maxLength": 255,
+                  "description": "Tag value"
+                },
+                "operator": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 3
+                }
+              },
+              "required": [
+                "tag"
+              ],
+              "additionalProperties": false
+            },
+            "description": "Zabbix tag filter 或要附加的 tags。"
+          },
+          "tags_evaltype": {
+            "type": "integer",
+            "enum": [
+              0,
+              1
+            ],
+            "description": "Zabbix 8.0 tag 评估方式"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "name"
+        ]
+      },
+      "allowed_purposes": [
+        "monitoring.configuration",
+        "monitoring.automation"
+      ],
+      "max_data_class": "internal",
+      "allow_raw_sensitive": false,
+      "retention_days": 30
+    },
+    {
+      "id": "zabbix.acps.maintenance.update",
+      "title": "Update a maintenance window",
+      "description": "更新维护窗口（maintenance.update）；必须给 maintenanceid 以及至少一个待更新字段。需要 monitor.write。",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "maintenanceid": {
+            "type": "string",
+            "pattern": "^[0-9]{1,20}$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "description": "维护窗口名称"
+          },
+          "description": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 1024,
+            "description": "说明"
+          },
+          "groupids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[0-9]{1,20}$"
+            },
+            "maxItems": 1000,
+            "description": "主机组 ID 列表"
+          },
+          "hostids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[0-9]{1,20}$"
+            },
+            "maxItems": 1000,
+            "description": "主机 ID 列表"
+          },
+          "triggerids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[0-9]{1,20}$"
+            },
+            "maxItems": 1000,
+            "description": "触发器 ID 列表"
+          },
+          "active_since": {
+            "type": [
+              "string",
+              "integer"
+            ],
+            "description": "开始时间（Unix 秒或 ISO 8601，如 2026-12-27T00:00:00+08:00）"
+          },
+          "active_till": {
+            "type": [
+              "string",
+              "integer"
+            ],
+            "description": "结束时间（Unix 秒或 ISO 8601，如 2026-12-27T00:00:00+08:00）"
+          },
+          "duration_seconds": {
+            "type": "integer",
+            "minimum": 300,
+            "maximum": 31536000,
+            "description": "从当前窗口 active_since（缺省查 maintenance.get）起算；若窗口已过期请显式给 active_since"
+          },
+          "maintenance_type": {
+            "type": "integer",
+            "enum": [
+              0,
+              1
+            ]
+          },
+          "timeperiods": {
+            "type": "array",
+            "maxItems": 50,
+            "description": "Zabbix maintenance timeperiod 对象列表；period 单位为秒。",
+            "items": {
+              "type": "object",
+              "properties": {
+                "period": {
+                  "type": "integer",
+                  "minimum": 300,
+                  "maximum": 31536000,
+                  "description": "持续秒数（Zabbix 最小 300）"
+                },
+                "timeperiod_type": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 3
+                },
+                "start_time": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "every": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "day_of_month": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 31
+                },
+                "day_of_week": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 7
+                },
+                "month": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 12
+                }
+              },
+              "required": [
+                "period"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "tags": {
+            "type": "array",
+            "maxItems": 50,
+            "items": {
+              "type": "object",
+              "properties": {
+                "tag": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128,
+                  "description": "Tag name"
+                },
+                "value": {
+                  "type": "string",
+                  "minLength": 0,
+                  "maxLength": 255,
+                  "description": "Tag value"
+                },
+                "operator": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 3
+                }
+              },
+              "required": [
+                "tag"
+              ],
+              "additionalProperties": false
+            },
+            "description": "Zabbix tag filter 或要附加的 tags。"
+          },
+          "tags_evaltype": {
+            "type": "integer",
+            "enum": [
+              0,
+              1
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "maintenanceid"
+        ]
+      },
+      "allowed_purposes": [
+        "monitoring.configuration",
+        "monitoring.automation"
+      ],
+      "max_data_class": "internal",
+      "allow_raw_sensitive": false,
+      "retention_days": 30
+    },
+    {
+      "id": "zabbix.acps.maintenance.delete",
+      "title": "Delete maintenance windows",
+      "description": "按 maintenanceid 列表删除维护窗口（maintenance.delete）。需要 monitor.write。",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "maintenanceids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[0-9]{1,20}$"
+            },
+            "maxItems": 100,
+            "description": "维护窗口 ID 列表"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "maintenanceids"
+        ]
+      },
+      "allowed_purposes": [
+        "monitoring.configuration",
+        "monitoring.automation"
+      ],
+      "max_data_class": "internal",
+      "allow_raw_sensitive": false,
+      "retention_days": 30
+    }
+  ]
+}

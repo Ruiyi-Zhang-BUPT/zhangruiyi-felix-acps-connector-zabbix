@@ -1,0 +1,11 @@
+server zabbix.acps 0.1.0
+tool_count 32
+tools ['zabbix_acps_server_status', 'zabbix_acps_whoami', 'zabbix_acps_policy_describe', 'zabbix_acps_audit_recent', 'zabbix_acps_audit_verify', 'zabbix_acps_api_methods', 'zabbix_acps_api_call', 'zabbix_acps_wiki_search', 'zabbix_acps_wiki_read', 'zabbix_acps_host_list', 'zabbix_acps_hostgroup_list', 'zabbix_acps_item_list', 'zabbix_acps_history_get', 'zabbix_acps_trend_get', 'zabbix_acps_trigger_list', 'zabbix_acps_problem_list', 'zabbix_acps_event_list', 'zabbix_acps_alert_list', 'zabbix_acps_template_list', 'zabbix_acps_maintenance_list', 'zabbix_acps_map_list', 'zabbix_acps_graph_list', 'zabbix_acps_dashboard_list', 'zabbix_acps_proxy_list', 'zabbix_acps_service_list', 'zabbix_acps_sla_list', 'zabbix_acps_user_list', 'zabbix_acps_auditlog_list', 'zabbix_acps_event_acknowledge', 'zabbix_acps_maintenance_create', 'zabbix_acps_maintenance_update', 'zabbix_acps_maintenance_delete']
+zabbix_acps_whoami isError False
+{"name": "felix-dsh", "role": "administrator", "authenticated_by": "loopback"}
+zabbix_acps_server_status isError False
+{"zabbix_version": "8.0.1", "connector": {"id": "zabbix.acps", "version": "0.1.0", "capability_count": 32, "api_method_count": 232}}
+zabbix_acps_host_list isError False
+{"count": 2, "hostids": ["10822", "10084"], "hosts_with_hostgroups": 2, "trace_id": "baa8157dfe9f45a589d0b48d0c3e4eba"}
+zabbix_acps_map_list isError False
+{"count": 1, "maps": [{"sysmapid": "1", "name": "Local network"}], "trace_id": "dbbc957b51e449b08d4cc108978e2e23"}
