@@ -1,5 +1,7 @@
 # zhangruiyi-felix-acps-connector-zabbix
 
+GitHub: <https://github.com/Ruiyi-Zhang-BUPT/zhangruiyi-felix-acps-connector-zabbix>
+
 An independent, ACPs-native Zabbix capability provider with four-role RBAC,
 hash-chained audit, a pinned full Zabbix 8.0 API catalog and a searchable
 technical/user wiki. A thin MCP bridge makes the same governed capabilities
