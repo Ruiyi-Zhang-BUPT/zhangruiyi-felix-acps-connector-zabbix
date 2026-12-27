@@ -23,3 +23,14 @@ The user provided the destination and explicit priority ("truly reforming ... wi
 - Zabbix 8.0's docker repository now includes an official `zabbix-mcp-server` image: per-request Zabbix API token, tool allow/deny env rules, problem/maintenance write tools enabled by default. This updates the user's earlier premise; it does not remove the need for this independent ACPs/4A connector.
 - The acps-refactored v0.2 loader accepts only 15 fixed connector ids and compares `capabilities()` with the manifest.
 - DSH Connectors is an MCP manager UI. It lists profile MCP server rows and supports Streamable HTTP servers with URL/bearer/headers.
+
+
+## v0.2.0 addendum (2026-12-27, turn 2)
+
+The user clarified the direction: the fully ACPs-adapted Zabbix project should not
+use MCP because MCP has protocol/dependency drawbacks. Decision #2 (dual surface)
+is therefore superseded: the MCP bridge, dependency, CLI serve command, tests,
+wiki page and DSH connector row were removed; ACPs is the only surface (ADR 0005).
+The user also asked to upload the Zabbix source and make its origin clear: an
+actual GitHub fork of `zabbix/zabbix` now carries the ACPs adaptation under
+`acps/` with `ACPS_FORK.md` provenance.

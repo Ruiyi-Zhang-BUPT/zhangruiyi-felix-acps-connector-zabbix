@@ -10,7 +10,6 @@ from typing import Any
 from .audit import AuditLog
 from .catalog import build_manifest
 from .errors import ConnectorError
-from .mcp_server import serve
 from .service import ZabbixService
 from .settings import Settings
 
@@ -24,11 +23,6 @@ def main(argv: list[str] | None = None) -> int:
     sub = parser.add_subparsers(dest="command", required=True)
 
     sub.add_parser("manifest", help="print the ACPs-R manifest")
-
-    serve_parser = sub.add_parser("serve", help="serve capabilities over MCP")
-    serve_parser.add_argument("--transport", choices=["stdio", "streamable-http"], default="streamable-http")
-    serve_parser.add_argument("--host", default="127.0.0.1")
-    serve_parser.add_argument("--port", type=int, default=8765)
 
     audit_parser = sub.add_parser("audit", help="inspect the connector audit ledger")
     audit_sub = audit_parser.add_subparsers(dest="audit_command", required=True)
@@ -50,13 +44,6 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.command == "manifest":
         _print_json(build_manifest())
-        return 0
-    if args.command == "serve":
-        try:
-            serve(transport=args.transport, host=args.host, port=args.port)
-        except ConnectorError as exc:
-            print(f"zabbix-acps: {exc}", file=sys.stderr)
-            return 2
         return 0
     if args.command == "audit":
         # Audit inspection must not require Zabbix credentials.

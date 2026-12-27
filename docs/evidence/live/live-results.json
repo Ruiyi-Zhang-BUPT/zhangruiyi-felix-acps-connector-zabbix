@@ -1,5 +1,5 @@
 {
-  "started_at": "2026-12-27T00:56:11+0800",
+  "started_at": "2026-12-27T10:29:46+0800",
   "checks": {
     "status": {
       "zabbix_version": "8.0.1",
@@ -10,7 +10,7 @@
       },
       "connector": {
         "id": "zabbix.acps",
-        "version": "0.1.0",
+        "version": "0.2.0",
         "capability_count": 32,
         "api_method_count": 232
       },
@@ -24,7 +24,7 @@
           "10822",
           "10084"
         ],
-        "trace_id": "161f33e488bb4337a3f70879310a81c7"
+        "trace_id": "f56b196125b24a25995464a429fffade"
       },
       "hostgroup.list": {
         "count": 7,
@@ -35,7 +35,7 @@
           "7",
           "2"
         ],
-        "trace_id": "21cd04baa7dd4c209901553c46457fc9"
+        "trace_id": "302e0e1148e541edb272e6f23fd57073"
       },
       "item.list": {
         "count": 5,
@@ -46,54 +46,54 @@
           "10047",
           "10047"
         ],
-        "trace_id": "6af9a5d7cec64d4f941191097f9f6b57"
+        "trace_id": "fa92b25bce6f4e53b79028fad4708820"
       },
       "trigger.list": {
         "count": 5,
         "ids": [],
-        "trace_id": "40510aa5662d4cd094bbd2b3dfe9f6ad"
+        "trace_id": "df0b700fd03546f29b74a69364bcfaf7"
       },
       "problem.list": {
         "count": 1,
         "ids": [
           "2"
         ],
-        "trace_id": "2fece97199844439b78abdceb1e96fb1"
+        "trace_id": "e300c0afac204990b4b2d11db3878372"
       },
       "event.list": {
         "count": 1,
         "ids": [],
-        "trace_id": "cefa5e2996fe4884a4731ec12eaaee3f"
+        "trace_id": "d56a1457ac944a50ba96a86235e05494"
       },
       "template.list": {
         "count": 5,
         "ids": [],
-        "trace_id": "b03807fba8b44baba31f919c37b842c5"
+        "trace_id": "19ef63574b29451198acc7cac9d6ac90"
       },
       "maintenance.list": {
-        "count": 2,
+        "count": 3,
         "ids": [],
-        "trace_id": "104267dd6608498db795b17daf959113"
+        "trace_id": "878e6b2bfcb443758201957d94bcf7f5"
       },
       "map.list": {
         "count": 1,
         "ids": [],
-        "trace_id": "2b0c75c446db4bd6a5597de4c8830e14"
+        "trace_id": "bd88e83562af4d82904bd73b6009ee8b"
       },
       "dashboard.list": {
         "count": 3,
         "ids": [],
-        "trace_id": "a162dcb676da4db485b499a42960e8e5"
+        "trace_id": "3e4588ab49e84c91bbfc2cf14bc19597"
       },
       "user.list": {
         "count": 2,
         "ids": [],
-        "trace_id": "0df012119ede416f90637aa37e44dd28"
+        "trace_id": "6c33d4ffee6d4c65a6192d3d3de0b4d5"
       },
       "auditlog.list": {
         "count": 5,
         "ids": [],
-        "trace_id": "18630505e4e94c5594e237c12649a203"
+        "trace_id": "c269cdd76036466ca5fa1c1db9b2742d"
       }
     },
     "field_checks": {
@@ -128,29 +128,29 @@
       "acknowledged_after_unack": "0"
     },
     "maintenance_create": {
-      "maintenanceid": "3",
-      "name": "zabbix-acps-live-verification-20261227-005611",
+      "maintenanceid": "4",
+      "name": "zabbix-acps-live-verification-20261227-102946",
       "groupid": "19",
-      "created_at": "2026-12-27T00:56:11+0800"
+      "created_at": "2026-12-27T10:29:46+0800"
     },
     "maintenance_update": {
       "keys": [
         "maintenanceids",
         "trace_id"
       ],
-      "trace_id": "715ace1b017e4ead8d047b2eb2e26ca5"
+      "trace_id": "46a0bc7a6b884cd09b815f5a46fef7d3"
     },
     "maintenance_found_after_create": [
-      "zabbix-acps-live-verification-20261227-005611"
+      "zabbix-acps-live-verification-20261227-102946"
     ],
     "audit_verify": {
       "ok": true,
-      "count": 164,
+      "count": 200,
       "first_bad_seq": null,
       "error": null,
-      "trace_id": "2be2489f4f36404eb4dc9e7ae8c43b7b"
+      "trace_id": "9ab6e5c63b444fe7bcfb4cd0e8485681"
     }
   },
-  "finished_at": "2026-12-27T00:56:11+0800",
+  "finished_at": "2026-12-27T10:29:46+0800",
   "ok": true
 }

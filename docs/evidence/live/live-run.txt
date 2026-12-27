@@ -1,6 +1,6 @@
-2026-12-27T00:56:11+08:00
-LIVE ZABBIX 8.0.1 ACCEPTANCE — final run after code-review fixes (Kali Lab K8s, http://127.0.0.1:8081)
-status: {'zabbix_version': '8.0.1', 'principal': {'name': 'felix-dsh', 'role': 'administrator', 'authenticated_by': 'local'}, 'connector': {'id': 'zabbix.acps', 'version': '0.1.0', 'capability_count': 32, 'api_method_count': 232}, 'config_origin': 'http://127.0.0.1:8081', 'auth_method': 'api_token'}
+2026-12-27T10:29:46+08:00
+LIVE ZABBIX 8.0.1 ACCEPTANCE — ACPs-only connector v0.2.0 (no MCP); Kali Lab K8s http://127.0.0.1:8081
+status: {'zabbix_version': '8.0.1', 'principal': {'name': 'felix-dsh', 'role': 'administrator', 'authenticated_by': 'local'}, 'connector': {'id': 'zabbix.acps', 'version': '0.2.0', 'capability_count': 32, 'api_method_count': 232}, 'config_origin': 'http://127.0.0.1:8081', 'auth_method': 'api_token'}
 read host.list 2
 read hostgroup.list 7
 read item.list 5
@@ -8,7 +8,7 @@ read trigger.list 5
 read problem.list 1
 read event.list 1
 read template.list 5
-read maintenance.list 2
+read maintenance.list 3
 read map.list 1
 read dashboard.list 3
 read user.list 2
@@ -20,5 +20,5 @@ trend.get 0
 rbac viewer denied as expected: PERMISSION_DENIED
 event acknowledge roundtrip: {'eventid': '2', 'acknowledged_after_ack': '1', 'acknowledged_after_unack': '0'}
 maintenance.create response keys: ['maintenanceids', 'trace_id']
-maintenance lifecycle: 3 ['zabbix-acps-live-verification-20261227-005611']
-audit verify: {'ok': True, 'count': 164, 'first_bad_seq': None}
+maintenance lifecycle: 4 ['zabbix-acps-live-verification-20261227-102946']
+audit verify: {'ok': True, 'count': 200, 'first_bad_seq': None}

@@ -1,6 +1,9 @@
 # ADR 0001: One governed core, two surfaces (ACPs native first, MCP bridge for DSH)
 
-- Status: accepted
+> **SUPERSEDED**: v0.2.0 removed the MCP bridge. See ADR 0005.
+
+
+- Status: superseded by ADR 0005 (MCP removed in v0.2.0)
 - Date: 2026-12-27
 
 ## Context

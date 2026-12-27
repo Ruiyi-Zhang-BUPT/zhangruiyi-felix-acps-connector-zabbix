@@ -1,3 +1,5 @@
+> **Historical note (v0.2.0):** this research was collected for the v0.1.0 connector. The optional MCP compatibility bridge mentioned below was removed in v0.2.0 (ADR 0005); MCP research findings remain for context only. The active connector is ACPs-native only.
+
 # Research notes, 2026-12-27
 
 All sources below were read from the named upstreams, not from memory.

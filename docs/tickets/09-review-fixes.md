@@ -3,7 +3,7 @@
 **Status:** done (re-review PASS; R1–R4 follow-ups resolved)
 
 **Triage state:** review findings confirmed and moved to `ready-for-agent` then fixed in
-this ticket. Report: `docs/evidence/code-review.md` (baseline FAIL).
+this ticket. Report: `docs/archive/mcp-bridge-v0.1.0/code-review.md` (baseline FAIL).
 
 ## Confirmed blockers and disposition
 
@@ -25,4 +25,4 @@ this ticket. Report: `docs/evidence/code-review.md` (baseline FAIL).
 
 - Full suite: **122 passed** with optional ACPs-R reference tests on `PYTHONPATH`.
 - Live re-run after fix: see `docs/evidence/live/` (updated with selectHostGroups, map sysmapid, auth method).
-- Re-review sign-off appended to `docs/evidence/code-review.md`.
+- Re-review sign-off appended to `docs/archive/mcp-bridge-v0.1.0/code-review.md`.

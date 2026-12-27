@@ -2,7 +2,7 @@
   "schema": "acps-r-connector/v0.2",
   "api_version": "acps-r-connector-api/v0.2",
   "connector_id": "zabbix.acps",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "entrypoint": "zabbix_acps.connector:CONNECTOR",
   "provider_aic": "1.2.156.3088.1.1.34C2.478BDF.3GF546.0JU4",
   "capabilities": [

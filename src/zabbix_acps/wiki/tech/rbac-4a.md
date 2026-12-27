@@ -26,4 +26,5 @@
   payloads or secrets.
 
 Connector RBAC can only narrow the outbound Zabbix identity's permissions; it
-cannot increase them. A non-loopback MCP listener requires bearer mode.
+cannot increase them. The active surface is in-process through the ACPs-R
+runtime; there is no MCP listener in v0.2.0.

@@ -1,0 +1,5 @@
+2026-12-27T10:29:50+08:00
+clean venv: mcp not installed; runtime deps []
+mcp spec is None: True
+project version: 0.2.0
+runtime dependencies: []

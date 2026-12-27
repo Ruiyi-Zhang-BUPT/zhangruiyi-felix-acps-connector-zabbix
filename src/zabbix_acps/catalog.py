@@ -7,7 +7,7 @@ from dataclasses import dataclass
 from typing import Any
 
 CONNECTOR_ID = "zabbix.acps"
-CONNECTOR_VERSION = "0.1.0"
+CONNECTOR_VERSION = "0.2.0"
 CONNECTOR_SCHEMA = "acps-r-connector/v0.2"
 CONNECTOR_API_VERSION = "acps-r-connector-api/v0.2"
 CONNECTOR_ENTRYPOINT = "zabbix_acps.connector:CONNECTOR"
@@ -123,7 +123,6 @@ class CapabilitySpec:
     allowed_purposes: tuple[str, ...]
     max_data_class: str
     permission: str
-    mcp_name: str
     allow_raw_sensitive: bool = False
     retention_days: int = RETENTION_DAYS
 
@@ -153,7 +152,6 @@ def _spec(
     purposes: list[str],
     *,
     max_data_class: str = "internal",
-    mcp_name: str | None = None,
 ) -> CapabilitySpec:
     return CapabilitySpec(
         suffix=suffix,
@@ -163,7 +161,6 @@ def _spec(
         allowed_purposes=tuple(purposes),
         max_data_class=max_data_class,
         permission=permission,
-        mcp_name=mcp_name or ("zabbix_acps_" + suffix.replace(".", "_")),
     )
 
 
@@ -492,7 +489,6 @@ def _build_specs() -> list[CapabilitySpec]:
 
 CAPABILITIES: tuple[CapabilitySpec, ...] = tuple(_build_specs())
 CAPABILITY_BY_ID: dict[str, CapabilitySpec] = {spec.id: spec for spec in CAPABILITIES}
-CAPABILITY_BY_MCP_NAME: dict[str, CapabilitySpec] = {spec.mcp_name: spec for spec in CAPABILITIES}
 
 
 def build_manifest() -> dict[str, Any]:

@@ -1,40 +1,65 @@
 # zhangruiyi-felix-acps-connector-zabbix
 
-GitHub: <https://github.com/Ruiyi-Zhang-BUPT/zhangruiyi-felix-acps-connector-zabbix>
+**ACPs-native Zabbix connection, 4A/RBAC governance, audit, wiki and a pinned full
+Zabbix 8.0 API catalog. No MCP.**
 
-An independent, ACPs-native Zabbix capability provider with four-role RBAC,
-hash-chained audit, a pinned full Zabbix 8.0 API catalog and a searchable
-technical/user wiki. A thin MCP bridge makes the same governed capabilities
-available in DeepSeek Harness (DSH) Connectors.
-
-- **Connector id:** `zabbix.acps` · **version:** `0.1.0`
-- **Manifest:** [`acps-connector.json`](acps-connector.json) (schema `acps-r-connector/v0.2`)
+- **Standalone connector:** [Ruiyi-Zhang-BUPT/zhangruiyi-felix-acps-connector-zabbix](https://github.com/Ruiyi-Zhang-BUPT/zhangruiyi-felix-acps-connector-zabbix)
+- **Official upstream fork (ACPs adaptation):** [Ruiyi-Zhang-BUPT/zabbix](https://github.com/Ruiyi-Zhang-BUPT/zabbix) — a GitHub fork of [zabbix/zabbix](https://github.com/zabbix/zabbix), forked from `master` at `5e24c5c12442a29eeedc7e09259284b983e87a5b`; adaptation commit `07c8772a72a02cae1642c7ee1b4d74efc8839bbc`
+- **Connector id:** `zabbix.acps` · **version:** `0.2.0`
+- **Manifest:** [`acps-connector.json`](acps-connector.json) (`acps-r-connector/v0.2`)
 - **ACPs entrypoint:** `zabbix_acps.connector:CONNECTOR`
-- **Capabilities:** 32 curated task capabilities + access to all 232 Zabbix 8.0 API methods through a validated pass-through
-- **MCP tools:** the same 32 capabilities, as `zabbix_acps_*` tools, over stdio or Streamable HTTP at `/mcp`
-- **Live test target:** Zabbix 8.0.1 deployed on Kali Lab local Kubernetes, `http://127.0.0.1:8081/`
+- **Capabilities:** 32 curated task capabilities + validated access to all 232 Zabbix 8.0 API methods
+- **Import path:** `src/zabbix_acps/` (pure standard library; zero runtime dependencies)
 
-> **Update to the "no official Zabbix MCP" premise.** The pinned
-> `zabbix/zabbix-docker` 8.0 tree now includes an official
-> `zabbix/zabbix-mcp-server` image (per-request Zabbix API token; tool allow/deny
-> rules; default write tools for problems/maintenance). It is a useful token
-> pass-through, but it is not an ACPs-R connector and has no connector-side 4A
-> ledger, static RBAC role matrix or bundled wiki. This project keeps the
-> independent, reforming connector scope and records the finding in
-> [`docs/research.md`](docs/research.md).
+## Project origin and the ACPs fork
+
+This project adapts the official **Zabbix** server to the **ACPs protocol family**
+as a self-developed ACPs-native ability server. The upstream code base is
+Zabbix, not a new monitoring server: it stays the source of truth for the Zabbix
+core, API and documentation.
+
+- Official upstream: <https://github.com/zabbix/zabbix> (AGPL-3.0).
+- Our actual GitHub fork: <https://github.com/Ruiyi-Zhang-BUPT/zabbix>. GitHub
+  records its parent as `zabbix/zabbix`; the fork contains the untouched
+  upstream tree plus the ACPs adaptation under `acps/` and `ACPS_FORK.md`.
+- Fork base commit: `5e24c5c12442a29eeedc7e09259284b983e87a5b`. The fork branch
+  is based on upstream `master`; see `ACPS_FORK.md` at the fork root.
+- The standalone connector repository (this repo) is packaged into the fork as
+  `acps/`; it was published independently here first.
+- Additions in the fork are AGPL-3.0-compatible with the upstream project; this
+  standalone connector repo is Apache-2.0. Both preserve upstream notices and
+  provenance.
+
+### No MCP
+
+Version **0.2.0** is ACPs-native only. The earlier v0.1.0 MCP compatibility
+bridge (stdio/Streamable HTTP for DSH) was removed because the final ACPs
+adaptation must not use MCP: MCP adds a second protocol surface, extra
+dependency and deployment listener outside the ACPs contract. This repo now
+has:
+
+- **no `mcp` dependency** in `pyproject.toml` (runtime dependencies are empty);
+- **no MCP server, MCP command or HTTP listener**;
+- **no MCP/DSH connector row** on the machine;
+- one contract only: `acps-connector.json` + `CONNECTOR.capabilities()` / `CONNECTOR.invoke()`.
+
+The v0.1.0 bridge files are kept only in
+[`docs/archive/mcp-bridge-v0.1.0/`](docs/archive/mcp-bridge-v0.1.0/README.md) for
+history, with the decision in [ADR 0005](docs/adr/0005-acps-only-remove-mcp.md).
 
 ## Why this connector
 
-Existing Zabbix MCP implementations either expose hundreds of tools, a raw
-generic API, or a read-only subset. This connector separates the concerns:
+Existing Zabbix integrations either expose hundreds of tools, a raw generic API
+or a read-only subset. This connector separates four concerns:
 
-- **One governed core** (`zabbix_acps.service.ZabbixService`) owns validation,
-  authentication, RBAC, provider access, audit and wiki lookup.
-- **ACPs-native surface** (`acps-connector.json` + `CONNECTOR`) is the primary
-  contract and can be imported by an ACPs-R runtime after adding the new id to
-  its allowlist (see [`docs/acps-r-runtime-integration.md`](docs/acps-r-runtime-integration.md)
-  and `patches/acps-refactored-add-zabbix-connector.patch`).
-- **MCP bridge** for DSH is a transport adapter only. It adds no policy rules.
+- **One governed core** (`zabbix_acps.service.ZabbixService`) owns input
+  validation, authentication, RBAC, provider access, audit and wiki lookup.
+- **ACPs-native surface** (`acps-connector.json` + `CONNECTOR`), loaded by the
+  ACPs-R runtime through `ACPS_CONNECTOR_SPECS`.
+- **4A + RBAC** (Account, Authentication, Authorization, Audit) independent of,
+  and narrower than, the outbound Zabbix identity.
+- **Searchable wiki** split into technical and user spaces, bundled with the
+  connector and exposed as capabilities.
 
 ## 4A and RBAC
 
@@ -42,64 +67,50 @@ generic API, or a read-only subset. This connector separates the concerns:
 |---|:---:|:---:|:---:|:---:|
 | status.read, wiki.read, policy.read, api.read, monitor.read | ✓ | ✓ | ✓ | ✓ |
 | incident.respond (`event.acknowledge`) |  | ✓ | ✓ | ✓ |
-| monitor.write (explicit allowlist: host/group/interface/item/trigger/graph/maintenance/template/dashboard/map/service/SLA configuration plus their prototypes and supporting lookup tables) |  |  | ✓ | ✓ |
-| admin.read, admin.write, audit.read (users, roles, tokens, settings, audit logs, alert recipients, global macros, media types, scripts, actions, proxies, HTTP tests, discovery, history clearing) |  |  |  | ✓ |
+| monitor.write (explicit allowlist: host/group/interface/item/trigger/graph/maintenance/template/dashboard/map/service/SLA configuration and their supporting lookup objects) |  |  | ✓ | ✓ |
+| admin.read, admin.write, audit.read (users, roles, tokens, settings, audit logs, alert recipients, global macros, actions, scripts, proxies, HTTP tests, discovery, history clearing) |  |  |  | ✓ |
 
-- **Account:** named principals with a role and SHA-256 token digest (no plaintext
-  token at rest). Zabbix accounts remain managed in Zabbix.
-- **Authentication:** inbound loopback-local principal (127.0.0.1, stdio or
-  in-process ACPs) or Bearer token verified in constant time against a digest.
-  Outbound: Zabbix API token or cached `user.login` session token.
+- **Account:** named principals with a role and SHA-256 token digest. No
+  plaintext token at rest. Zabbix accounts remain managed in Zabbix.
+- **Authentication:** inbound loopback-local principal or Bearer token (constant
+  time digest compare). Outbound: Zabbix API token or cached `user.login`
+  session token. The ACPs-R runtime itself is the local trust boundary when it
+  imports `CONNECTOR`.
 - **Authorization:** deny-by-default RBAC by role/permission; every API method is
-  classified; unknown methods and three authentication-control methods are
-  refused before any HTTP request. Sensitive read objects (alert, usermacro,
-  mediatype, proxy, httptest) require administrator in `api.call`; their curated
-  tools remain available with minimised projections. Writes to actions, media
-  types, reports, scripts, global macros, proxies, discovery and history are
-  administrator-only. Zabbix's own user/role/group permissions remain an
-  independent second gate. See ADR 0004.
+  classified. Unknown methods and three authentication-control methods are
+  refused before any HTTP request. Sensitive read objects require administrator
+  via `api.call`; curated tools keep minimised projections for viewers. Zabbix's
+  own user/role/group permissions remain an independent second gate (ADR 0004).
 - **Audit:** every outcome (`allow`/`deny`/`error`) appends to a SHA-256
   hash-chained JSONL ledger. Records store parameter/result digests only, never
   raw payloads or secrets. Verify with `zabbix-acps audit verify --file PATH`.
 
-A non-loopback MCP HTTP bind is refused unless `ZABBIX_ACPS_AUTH_MODE=bearer`. The
-MCP Streamable HTTP transport enables DNS-rebinding protection: loopback binds
-accept only loopback Host values (`127.0.0.1`, `localhost`, `[::1]` with the
-configured port) and only matching loopback Origins.
-The default local role is `viewer`; set `ZABBIX_ACPS_LOCAL_ROLE=administrator`
-explicitly for the local owner scenario (used for the live DSH acceptance).
+## Capabilities (32)
 
-## Capabilities
+Governance, wiki and API discovery (9): `zabbix.acps.server.status`,
+`whoami`, `policy.describe`, `audit.recent`, `audit.verify`, `api.methods`,
+`api.call`, `wiki.search`, `wiki.read`.
 
-### Governance, wiki and API discovery (9)
+Monitoring reads (19): `host.list`, `hostgroup.list`, `item.list`,
+`history.get`, `trend.get`, `trigger.list`, `problem.list`, `event.list`,
+`alert.list`, `template.list`, `maintenance.list`, `map.list`, `graph.list`,
+`dashboard.list`, `proxy.list`, `service.list`, `sla.list`, `user.list`
+(admin), `auditlog.list` (admin).
 
-`zabbix.acps.server.status`, `whoami`, `policy.describe`, `audit.recent`,
-`audit.verify`, `api.methods`, `api.call`, `wiki.search`, `wiki.read`.
+Actions (4): `event.acknowledge` (responder), `maintenance.create`,
+`maintenance.update`, `maintenance.delete` (operator). Other writes go through
+`api.call` under the same RBAC classification.
 
-### Monitoring reads (19)
-
-`host.list`, `hostgroup.list`, `item.list`, `history.get`, `trend.get`,
-`trigger.list`, `problem.list`, `event.list`, `alert.list`, `template.list`,
-`maintenance.list`, `map.list`, `graph.list`, `dashboard.list`, `proxy.list`,
-`service.list`, `sla.list`, `user.list` (admin), `auditlog.list` (admin).
-
-### Actions (4)
-
-`event.acknowledge` (responder), `maintenance.create`, `maintenance.update`,
-`maintenance.delete` (operator). Full writes beyond these use `api.call` under
-the same RBAC classification.
-
-`api.methods` returns only methods allowed for the current role.
-`api.call` accepts any of the 232 pinned Zabbix 8.0 methods, rejects unknown or
-blocked methods with `ConnectorInputError`, and maps each method to a
-permission atom. All inputs are validated against the JSON Schema in the
-manifest before any Zabbix request.
+`api.methods` returns only methods allowed for the current role. `api.call`
+accepts any of the 232 pinned Zabbix 8.0 methods (including `apiinfo.version`),
+rejects unknown or blocked methods before any HTTP call and maps every method
+to a permission atom. All inputs are validated against the JSON Schema in the
+manifest.
 
 ## Run it
 
-Requirements: Python 3.12+, network access only to the configured Zabbix API.
-The core and HTTP client are standard-library only; the MCP bridge uses the
-official `mcp` Python SDK.
+Requirements: Python 3.12+. The core and HTTP client use only the standard
+library; install `pytest` only for tests.
 
 ```bash
 cd zhangruiyi-felix-acps-connector-zabbix
@@ -107,126 +118,123 @@ uv venv --python 3.12 .venv
 uv pip install --python .venv/bin/python -e ".[test]"
 ```
 
-Set configuration in the environment (or a 0600 env file your launcher reads):
+Environment (or a 0600 env file your launcher reads):
 
 | Variable | Required | Meaning |
 |---|:---:|---|
-| `ZABBIX_API_URL` | yes | `.../api_jsonrpc.php` endpoint; HTTPS required except loopback. An origin alone is normalized to `/api_jsonrpc.php`. |
+| `ZABBIX_API_URL` | yes | `.../api_jsonrpc.php`; HTTPS required except loopback. An origin alone is normalized to `/api_jsonrpc.php`. |
 | `ZABBIX_API_TOKEN` | one auth mode | Zabbix API token, sent as `Authorization: Bearer`. |
 | `ZABBIX_USERNAME`, `ZABBIX_PASSWORD` | one auth mode | Alternative to token; `user.login` session is cached in memory. |
 | `ZABBIX_ACPS_AUDIT_FILE` | no | Default `~/.local/state/zabbix-acps/audit.jsonl` (created 0600). |
 | `ZABBIX_ACPS_LOCAL_ROLE` | no | `viewer` (default), `responder`, `operator`, `administrator`. |
 | `ZABBIX_ACPS_AUTH_MODE` | no | `loopback` (default) or `bearer`. |
-| `ZABBIX_ACPS_PRINCIPALS_JSON` / `_FILE` | bearer | List of `{name, role, token_sha256}`; generate a digest with `zabbix-acps token-hash`. |
+| `ZABBIX_ACPS_PRINCIPALS_JSON` / `_FILE` | bearer | List of `{name, role, token_sha256}`; generate a digest with `zabbix-acps token-hash`. A principals file must be 0600. |
 | `ZABBIX_ACPS_TIMEOUT_SECONDS` | no | Request timeout, default 20. |
 | `ZABBIX_TLS_VERIFY`, `ZABBIX_CA_BUNDLE` | no | TLS verification options. |
 
-### MCP for DSH
+CLI smoke tests without a runtime:
 
 ```bash
-# env file example lives at ~/.config/zabbix-acps/env (0600, not in git)
-./scripts/run_mcp.sh
-# or explicitly:
-.venv/bin/python -m zabbix_acps serve --transport streamable-http --host 127.0.0.1 --port 8765
-```
-
-Then in DSH **Plugins → Connectors → Add MCP server** (or **连接器 → 添加 MCP 服务器**):
-choose **URL**, enter `http://127.0.0.1:8765/mcp`, name it, and save. The manager
-creates an `mcp-server-<name>` row. Click **Test connection** to list the 32
-tools. A normal invoke result is JSON text with `trace_id`.
-
-```bash
-# terminal smoke tests without an MCP client
+.venv/bin/python -m zabbix_acps manifest
 .venv/bin/python -m zabbix_acps call zabbix.acps.server.status
 .venv/bin/python -m zabbix_acps call zabbix.acps.host.list '{"limit":5}'
 .venv/bin/python -m zabbix_acps audit verify --file "$ZABBIX_ACPS_AUDIT_FILE"
 ```
 
-MCP tool names are `zabbix_acps_` plus the capability suffix: for example
-`zabbix_acps_whoami`, `zabbix_acps_problem_list`, `zabbix_acps_api_call`.
-The MCP `tools/list` uses exactly the JSON Schemas from the manifest.
-
 ### ACPs-R runtime integration
 
-Apply `patches/acps-refactored-add-zabbix-connector.patch` to a checkout of
-acps-refactored (one allowlist addition for the new sixteenth connector id),
-then set `ACPS_CONNECTOR_SPECS=<repo>/acps-connector.json` and start the
-runtime. Details: [`docs/acps-r-runtime-integration.md`](docs/acps-r-runtime-integration.md).
+`acps-connector.json` is consumed by the ACPs-R native runtime through
+`ACPS_CONNECTOR_SPECS`. The reference runtime hard-codes 15 pilot connector
+ids; add the sixteenth id with the supplied patch:
+
+```bash
+cd <path-to-acps-refactored>
+git apply <path-to-this-repo>/patches/acps-refactored-add-zabbix-connector.patch
+PYTHONPATH=<this-repo>/src:<acps-refactored>/src \
+ACPS_CONNECTOR_SPECS="$(pwd)/<this-repo>/acps-connector.json" \
+ACPS_APP_KEY=local-dev-key ACPS_DATA_DIR=.acps-runtime \
+  python -m acps_refactored.native_runtime
+```
+
+The patch only adds `zabbix.acps` to the id set; the runtime handles consent,
+purpose/data-class policy and its own audit, while this connector adds its own
+authentication, RBAC and audit chain around the provider call. See
+[`docs/acps-r-runtime-integration.md`](docs/acps-r-runtime-integration.md).
 
 ## Wiki
 
-The connector bundles two searchable spaces under `src/zabbix_acps/wiki/`:
+Bundled documentation under `src/zabbix_acps/wiki/` has two spaces:
 
-- **user** – getting started, incident triage, maintenance windows, host/item
+- **user** — getting started, incident triage, maintenance windows, host/item
   inventory, history/trends, API pass-through.
-- **tech** – architecture, 4A/RBAC, API catalog, audit ledger, security/secrets,
-  MCP bridge, Kali Lab deployment.
+- **tech** — architecture, 4A/RBAC, API catalog, audit ledger, security/secrets,
+  Kali Lab deployment.
 
-Use `zabbix_acps_wiki_search` and `zabbix_acps_wiki_read`. Read receives a path
-from search; traversal and non-`.md` paths are refused.
+Use the `zabbix.acps.wiki.search` and `zabbix.acps.wiki.read` capabilities.
+Search returns a path that read accepts; traversal and non-`.md` paths are
+refused.
 
-## Real acceptance
-
-Live evidence is under [`docs/evidence/live/`](docs/evidence/live/) and is kept
-separate from fixture results. The test target is the Kali Lab Kubernetes stack
-(`zabbix` namespace) deployed by the parallel Kali Lab work: Web/API at
-`http://127.0.0.1:8081`, Zabbix 8.0.1, PostgreSQL PVC data persisted across
-stop/start. Credentials live only in a 0600 file outside this repository.
+## Verification and evidence
 
 ```bash
-# unit + fixture + MCP integration suite (no live Zabbix needed)
+# unit + fixture suite (no live Zabbix required)
 PYTHONPATH=src:<acps-refactored>/src .venv/bin/python -m pytest -o addopts= -q
 ```
 
-TDD trace: [`docs/evidence/red.txt`](docs/evidence/red.txt) (tests precede
-implementation) and [`docs/evidence/green.txt`](docs/evidence/green.txt) (122 passed at the final recorded run). Code-review record:
-[`docs/evidence/code-review.md`](docs/evidence/code-review.md).
+- [`docs/evidence/green.txt`](docs/evidence/green.txt) — current green run.
+- [`docs/evidence/red.txt`](docs/evidence/red.txt) — original TDD red run.
+- [`docs/evidence/live/README.md`](docs/evidence/live/README.md) — live Zabbix
+  8.0.1 evidence: reads, RBAC denial, event-ack roundtrip, maintenance write,
+  audit verification and restart persistence probe.
+- [`docs/evidence/v0.2.0-acps-only.md`](docs/evidence/v0.2.0-acps-only.md) —
+  verification that MCP was fully removed (code, dependency, CLI, config).
+- [`docs/evidence/fork-publication.md`](docs/evidence/fork-publication.md) —
+  official zabbix/zabbix fork link, base/adaptation commits and comparison proof.
+- [`docs/archive/mcp-bridge-v0.1.0/code-review.md`](docs/archive/mcp-bridge-v0.1.0/code-review.md) — v0.1.0
+  two-axis review record (historical; its MCP findings were fixed before
+  removal).
+- [`docs/archive/mcp-bridge-v0.1.0/`](docs/archive/mcp-bridge-v0.1.0/README.md)
+  — archived v0.1.0 MCP compatibility experiment; not active code.
+
+The live target is the real Zabbix 8.0.1 deployed on the Kali Lab Kubernetes
+stack: Web/API `http://127.0.0.1:8081` (namespace `zabbix`). Credentials live
+only in a 0600 file outside this repository.
 
 ## Repository map
 
 | Path | Purpose |
 |---|---|
-| `acps-connector.json` | Generated ACPs-R manifest (32 capabilities). |
-| `src/zabbix_acps/` | Settings, client, auth, RBAC, audit, validator, wiki, service, ACPs connector, MCP bridge, CLI. |
+| `acps-connector.json` | Generated ACPs-R manifest (32 capabilities, v0.2.0). |
+| `src/zabbix_acps/` | Settings, client, auth, RBAC, audit, validator, wiki, service, ACPs connector, CLI. |
 | `src/zabbix_acps/data/api_methods_8.0.json` | Pinned 232-method Zabbix 8.0 catalog with provenance. |
 | `src/zabbix_acps/wiki/{user,tech}/` | Bundled wiki pages. |
-| `docs/spec.md`, `docs/tickets/`, `docs/adr/` | Specification, vertical tickets, architecture decisions. |
-| `docs/research.md`, `GLOSSARY.md` | Primary-source research, vocabulary. |
-| `docs/evidence/` | TDD red/green, review, live evidence. |
+| `docs/spec.md`, `docs/tickets/`, `docs/adr/` | Specification, tickets, decisions (ADR 0005 removes MCP). |
+| `docs/research.md`, `GLOSSARY.md` | Primary-source research and vocabulary (historical MCP research is marked superseded). |
+| `docs/archive/mcp-bridge-v0.1.0/` | Historical MCP compatibility evidence only. |
 | `patches/` | Explicit acps-refactored id allowlist patch. |
-| `.agents/skills/`, `skills-lock.json` | Matt Pocock project skills (User-invoked flow, pinned). |
-| `scripts/build_manifest.py`, `scripts/run_mcp.sh` | Manifest regeneration and launcher. |
+| `.agents/skills/`, `skills-lock.json` | Matt Pocock project skills, pinned. |
+| `scripts/build_manifest.py`, `scripts/live_acceptance.py` | Manifest regeneration and live Zabbix acceptance. |
 | `references/` | Local pinned source snapshots (gitignored; see research notes). |
 
 ## Boundaries
 
-- Local hash-chained ledger is tamper-evident (detects edits, gaps, broken links
-  and malformed records), not an immutable external store. Tail truncation and a
-  full chain rewrite with recomputed hashes cannot be detected locally.
-- `api.call` passes parameters raw to Zabbix for administrators. It is not a
-  field-level DLP layer; curated tools provide the minimised projections for
-  viewers. The ACPs-R runtime may add its own consent/data-class policy on top.
-- The MCP HTTP listener validates Host/Origin for DNS-rebinding protection and
-  binds loopback by default; a non-loopback bind requires bearer mode.
-- Fine-grained per-host-group scoping in the connector is delegated to Zabbix's
-  user/role/group permissions in v1; connector RBAC is role/capability-level.
-- One Zabbix endpoint per connector instance; run another instance for another
-  server. No OAuth authorization server, multi-tenant router, admin portal or
-  PDF report generator (see initMAX for that scope).
-- The API catalog is pinned to 8.0; newer methods stay blocked until the catalog
-  is refreshed and reviewed. Zabbix 8.0.1 is the live-tested version.
-- Loopback-local authentication is intended for a single-user workstation; use
-  bearer principals for any multi-client or non-loopback deployment.
-- Credentials, tokens and raw API payloads must not be pasted into reports or
-  committed.
+- Local hash-chained ledger detects edits, gaps, broken links and malformed
+  records, not a full chain rewrite or tail truncation.
+- Connector RBAC is role/capability-level; fine-grained per-host-group scoping
+  is delegated to Zabbix's own permissions in v1.
+- One Zabbix endpoint per connector instance.
+- The API catalog is pinned to 8.0; new methods stay blocked until refreshed and
+  reviewed. Zabbix 8.0.1 is the live-tested version.
+- `api.call` is a raw pass-through for administrators, not a field-level DLP
+  layer; curated tools provide minimised projections.
+- No OAuth authorization server, multi-tenant router, admin portal, PDF report
+  generator, MCP bridge or MCP dependency.
+- The official Zabbix 8.0 repository ships its own MCP server. This fork
+  deliberately uses ACPs instead; see `docs/research.md` for that finding.
 
 ## License and sources
 
-Apache-2.0 for this repository's code. Upstream projects referenced for
-research keep their own licences (Zabbix AGPL-3.0 for 7.0+; reference MCP
-projects have their own AGPL/GPL/MIT licences and are not vendored). See
-[`NOTICE`](NOTICE) and [`docs/research.md`](docs/research.md) for source pins.
-
-## Live acceptance details
-
-See [`docs/evidence/live/README.md`](docs/evidence/live/README.md): real Zabbix 8.0.1 reads, RBAC denial, event acknowledge roundtrip, maintenance write, audit verification, the DSH Connectors screenshots and the DSH tool-call results. Kali Lab deployment/all-services evidence is in the sibling `../zabbix-kalilab-20261227/README.md`.
+The standalone connector repo is Apache-2.0. Upstream Zabbix is AGPL-3.0; the
+fork preserves its licence and notices. Upstream reference projects are not
+vendored. See [`NOTICE`](NOTICE) and [`docs/research.md`](docs/research.md) for
+source pins.

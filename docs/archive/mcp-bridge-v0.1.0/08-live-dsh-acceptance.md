@@ -1,6 +1,8 @@
+> **Archived v0.1.0** — MCP compatibility bridge removed in v0.2.0. Content is historical.
+
 # 08: Live Zabbix + DSH Connectors acceptance and GitHub delivery
 
-**Status:** done
+**Status:** superseded (v0.2.0 removed the MCP bridge)
 
 **What to build:** use the Kali Lab Zabbix 8.0 deployment as target; run live calls and RBAC tests; add the server through DSH Connectors; capture evidence; push to GitHub.
 

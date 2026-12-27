@@ -4,15 +4,13 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "zabbix-acps-connector"
-version = "0.1.0"
-description = "ACPs-native, 4A and RBAC governed Zabbix connector with an MCP bridge for DeepSeek Harness"
+version = "0.2.0"
+description = "ACPs-native, 4A and RBAC governed Zabbix connector (no MCP)"
 readme = "README.md"
 requires-python = ">=3.12"
 license = {text = "Apache-2.0"}
 authors = [{name = "Ruiyi Zhang"}]
-dependencies = [
-  "mcp>=1.20,<2",
-]
+dependencies = []
 
 [project.optional-dependencies]
 test = ["pytest>=8,<9"]

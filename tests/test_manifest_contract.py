@@ -46,7 +46,7 @@ def test_manifest_top_level_contract():
     assert manifest["schema"] == "acps-r-connector/v0.2"
     assert manifest["api_version"] == "acps-r-connector-api/v0.2"
     assert manifest["connector_id"] == "zabbix.acps"
-    assert manifest["version"] == "0.1.0"
+    assert manifest["version"] == "0.2.0"
     assert manifest["entrypoint"] == "zabbix_acps.connector:CONNECTOR"
 
 

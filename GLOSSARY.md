@@ -5,16 +5,17 @@ This glossary fixes the vocabulary for this repository. It states meanings, not 
 | Term | Meaning |
 |---|---|
 | **Zabbix ACPs connector** | The independent capability provider in this repository. It turns Zabbix's JSON-RPC API into governed agent-facing capabilities. Its connector id is `zabbix.acps`. |
-| **Capability** | One named, schema-defined operation exposed through the ACPs-R connector contract. A capability has an id prefixed with `zabbix.acps.`, an input schema, a data class, allowed purposes, and a retention period. |
+| **ACPs protocol family** | Agent Collaboration Protocols: the AIC/ATR/ADP/AIP/AMP/AAC family. The ACPs-R connector contract is the integration surface used here. |
+| **ACPs-R manifest** | `acps-connector.json`, using schema `acps-r-connector/v0.2` and api version `acps-r-connector-api/v0.2`: connector id, version, entrypoint, provider AIC and capability declarations. |
+| **ACPs surface** | The only active surface: in-process `CONNECTOR` object (`capabilities()` and `invoke(capability_id, payload)`), imported by an ACPs-R runtime. There is no MCP or A2A surface. |
+| **Official upstream fork** | `Ruiyi-Zhang-BUPT/zabbix`: a GitHub fork of `zabbix/zabbix` that keeps the upstream tree and adds the ACPs adaptation under `acps/`. |
+| **Capability** | One named, schema-defined operation exposed through the ACPs-R connector contract. Its id is prefixed `zabbix.acps.`, with input schema, data class, allowed purposes and retention period. |
 | **Curated capability** | A task-oriented capability with a narrow input schema, for example `zabbix.acps.problem.list`. It is the preferred path for agents. |
 | **API pass-through** | `zabbix.acps.api.call`: calls a named Zabbix JSON-RPC method from the pinned API method catalog. It is still authorization-checked and audit-recorded. |
-| **API method catalog** | The 232 Zabbix 8.0 API methods extracted from the official 8.0 method reference and pinned to upstream commit `5e24c5c12442a29eeedc7e09259284b983e87a5b`. |
-| **ACPs-R manifest** | `acps-connector.json`, using schema `acps-r-connector/v0.2` and api version `acps-r-connector-api/v0.2`: connector id, version, entrypoint, provider AIC and capability declarations. |
-| **Native ACPs surface** | The in-process `CONNECTOR` object (`capabilities()` and `invoke(capability_id, payload)`), imported by an ACPs-R runtime. |
-| **MCP bridge** | The compatibility surface in `zabbix_acps.mcp_server`. It exposes the same governed capabilities as MCP tools over stdio or Streamable HTTP so DSH's Connectors page can connect to the connector. It is not a second policy engine. |
+| **API method catalog** | The 232 Zabbix 8.0 API methods extracted from the official 8.0 method reference (including `apiinfo.version`) and pinned to upstream commit `5e24c5c12442a29eeedc7e09259284b983e87a5b`. |
 | **4A** | The four governance concerns this connector covers itself and maps onto Zabbix: **Account**, **Authentication**, **Authorization**, **Audit**. |
-| **Account** | A connector principal with a stable name, a role and (for bearer mode) a token digest. Account credentials are never stored in capability payloads or outputs. |
-| **Authentication** | Determining who is calling. Inbound: loopback-local principal (bound to loopback only) or Bearer token matched against a principal token digest. Outbound: Zabbix API token or a `user.login` session held only by the connector process. |
+| **Account** | A connector principal with a stable name, a role and (for bearer mode) a token digest. Credentials are never stored in capability payloads or outputs. |
+| **Authentication** | Determining who is calling. Inbound: loopback-local principal or Bearer token matched against a principal token digest. Outbound: Zabbix API token or a `user.login` session held only by the connector process. |
 | **Authorization** | Deciding whether an authenticated principal may perform a capability. Implemented as deny-by-default RBAC. Zabbix's own user, role and host-group permissions remain an independent second gate. |
 | **RBAC** | Role-Based Access Control. The connector roles are `viewer`, `responder`, `operator`, `administrator`, each a finite set of permissions. |
 | **Permission** | A named authorization atom such as `monitor.read`, `incident.respond`, `monitor.write`, `admin.read`, `admin.write`, `audit.read`, `wiki.read`, `status.read`, `policy.read`, `api.read`. |
